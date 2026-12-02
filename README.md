@@ -15,6 +15,18 @@ https://github.com/Alan286/PixelPilot/releases/download/latest/PixelPilot.exe
    **Más información** → **Ejecutar de todas formas** (el archivo no tiene firma digital).
 2. Verifica que la ventana diga "activo" en servidor y en teclado/mouse.
 
+## La ventana de PixelPilot
+
+- **Overlay activado / desactivado:** muestra u oculta el overlay en OBS al instante.
+- **Tipo de overlay:** HUD Neón, Minimal, Mono, Pixel Retro, Cristal y Arcade.
+- **Qué mostrar:** teclado, mouse, botones del joystick y encabezado (nombre y contador).
+- **Teclas visibles:** todas, solo WASD, FPS o tecla por tecla. El teclado se compacta solo.
+- **Colores, forma de las teclas, fondo, efecto al presionar, brillo, opacidad y tamaño.**
+- **Vista previa en vivo** dentro de la app (aproximada) y botón para abrir la versión
+  exacta en el navegador.
+
+Las opciones se guardan en `%APPDATA%\PixelPilot\config.json` y OBS las toma sin recargar.
+
 ## Configurar en OBS
 
 1. **Fuentes** → **+** → **Fuente de navegador**.
@@ -40,6 +52,9 @@ Cada `push` a `main` ejecuta los tests y genera el `.exe` nuevo en GitHub Action
 - `src/joystick.rs`: joysticks y gamepads con `gilrs`.
 - `src/server.rs`: servidor local que sirve la página y el estado (`/state`).
 - `src/state.rs`: estado compartido entre hilos.
+- `src/config.rs`: opciones del overlay, tipos y teclas.
+- `src/preview.rs`: vista previa dentro de la app.
+- `src/update.rs`: actualización automática.
 - `src/keys.rs`: nombres de las teclas.
 - `src/overlay.html`: diseño del overlay (HTML, CSS y JavaScript).
 

@@ -1,6 +1,7 @@
 //! Nombres cortos para las teclas de Windows (códigos de tecla "VK").
 //! Las letras y números usan su código, así que Ctrl+V da "V" igual que "v".
 
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn vk_name(vk: u32) -> String {
     match vk {
         0x30..=0x39 | 0x41..=0x5A => char::from_u32(vk).unwrap_or('?').to_string(),

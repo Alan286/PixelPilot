@@ -30,6 +30,11 @@ pub fn start(state: SharedState) {
                     "application/json; charset=utf-8",
                     200,
                 ),
+                "/config" => (
+                    with(&state, |s| s.config_json()),
+                    "application/json; charset=utf-8",
+                    200,
+                ),
                 "/" | "/overlay" | "/index.html" => {
                     let html = with(&state, |s| s.overlay_html.clone())
                         .unwrap_or_else(|| OVERLAY_HTML.to_string());
