@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PixelPilot</title>
+<style>
+  :root {
+    --u: 40px;
+    --cyan: #22d3ee;
+    --violet: #a855f7;
+    --pink: #f0abfc;
+    --ink: #e2e8f0;
+  }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  /* ---------- Panel HUD ---------- */
+  #hud {
+    position: absolute;
+    left: calc(var(--u) * 0.5);
+    bottom: calc(var(--u) * 0.5);
+    padding: calc(var(--u) * 0.5) calc(var(--u) * 0.6) calc(var(--u) * 0.6);
+    border-radius: calc(var(--u) * 0.3);
+    background: linear-gradient(160deg, rgba(12, 14, 34, 0.78), rgba(6, 6, 18, 0.6));
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    box-shadow:
+      0 0 calc(var(--u) * 0.9) rgba(34, 211, 238, 0.22),
+      inset 0 0 calc(var(--u) * 0.7) rgba(168, 85, 247, 0.12);
+  }
+  #hud::before, #hud::after {
+    content: "";
+    position: absolute;
+    width: calc(var(--u) * 0.9);
+    height: calc(var(--u) * 0.9);
+    pointer-events: none;
+  }
+  #hud::before {
+    left: -3px; top: -3px;
+    border-left: 3px solid var(--cyan);
+    border-top: 3px solid var(--cyan);
+    border-top-left-radius: calc(var(--u) * 0.3);
+  }
+  #hud::after {
+    right: -3px; bottom: -3px;
+    border-right: 3px solid var(--pink);
+    border-bottom: 3px solid var(--pink);
+    border-bottom-right-radius: calc(var(--u) * 0.3);
+  }
+  #top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--u) * 0.4);
+    margin-bottom: calc(var(--u) * 0.35);
+    color: var(--ink);
+    font-size: calc(var(--u) * 0.26);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  #top .live { display: flex; align-items: center; gap: calc(var(--u) * 0.2); }
+  #top .dot {
+    width: calc(var(--u) * 0.2);
+    height: calc(var(--u) * 0.2);
+    border-radius: 50%;
+    background: #ff3b6b;
+    box-shadow: 0 0 calc(var(--u) * 0.3) #ff3b6b;
+    animation: blink 1.1s steps(2, start) infinite;
+  }
+  #total {
+    color: var(--pink);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 calc(var(--u) * 0.25) rgba(240, 171, 252, 0.8);
+  }
+  @keyframes blink { to { visibility: hidden; } }
+
+  #board { display: flex; align-items: flex-end; gap: calc(var(--u) * 0.8); }
+
+  /* ---------- Teclado ---------- */
+  .row { display: flex; gap: calc(var(--u) * 0.14); margin-bottom: calc(var(--u) * 0.14); }
+  .key {
+    position: relative;
+    height: var(--u);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--u) * 0.2);
+    background: linear-gradient(180deg, #2b3354 0%, #151a2e 100%);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-bottom: calc(var(--u) * 0.09) solid #070914;
+    color: #cbd5e1;
+    font-size: calc(var(--u) * 0.34);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    user-select: none;
+  }
+  .key.lit {
+    transform: translateY(calc(var(--u) * 0.06));
+    background: linear-gradient(180deg, #a5f3fc 0%, var(--cyan) 45%, var(--violet) 100%);
+    color: #070914;
+    border-color: #ffffff;
+    border-bottom-width: 1px;
+    box-shadow:
+      0 0 calc(var(--u) * 0.45) rgba(34, 211, 238, 0.95),
+      0 0 calc(var(--u) * 1.1) rgba(168, 85, 247, 0.55);
+  }
+  /* Anillo que se expande en cada pulsación. */
+  .ripple::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: inherit;
+    border: 2px solid var(--pink);
+    pointer-events: none;
+    animation: ripple 0.3s ease-out forwards;
+  }
+  @keyframes ripple {
+    from { transform: scale(0.92); opacity: 1; }
+    to   { transform: scale(1.4); opacity: 0; }
+  }
+
+  /* ---------- Mouse (SVG) ---------- */
+  #mouse {
+    width: calc(var(--u) * 2.5);
+    height: calc(var(--u) * 3.75);
+    overflow: visible;
+  }
+  #mouse .body {
+    fill: url(#bodyGrad);
+    stroke: rgba(148, 163, 184, 0.45);
+    stroke-width: 1.5;
+  }
+  #mouse .part {
+    fill: rgba(255, 255, 255, 0.05);
+    stroke: rgba(148, 163, 184, 0.25);
+    stroke-width: 1;
+    transition: fill 0.03s linear;
+  }
+  #mouse .part.lit {
+    fill: url(#litGrad);
+    stroke: #ffffff;
+    filter: url(#glow);
+  }
+  #mouse .glyph { fill: rgba(226, 232, 240, 0.45); pointer-events: none; }
+  #mouse .glyph.lit { fill: #ffffff; filter: url(#glow); }
+
+  /* ---------- Joystick ---------- */
+  #joy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: calc(var(--u) * 0.12);
+    min-height: calc(var(--u) * 0.45);
+    margin-top: calc(var(--u) * 0.2);
+    max-width: calc(var(--u) * 2.6);
+  }
+  .orb {
+    padding: calc(var(--u) * 0.06) calc(var(--u) * 0.18);
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--violet), var(--pink));
+    color: #120818;
+    font-size: calc(var(--u) * 0.24);
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 0 calc(var(--u) * 0.4) rgba(240, 171, 252, 0.9);
+  }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="top">
+    <span class="live"><span class="dot"></span>PixelPilot</span>
+    <span id="total">0000</span>
+  </div>
+  <div id="board">
+    <div id="kb"></div>
+    <div id="side-col">
+      <svg id="mouse" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b3354"/>
+            <stop offset="1" stop-color="#0c0f1f"/>
+          </linearGradient>
+          <linearGradient id="litGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a5f3fc"/>
+            <stop offset="0.5" stop-color="#22d3ee"/>
+            <stop offset="1" stop-color="#a855f7"/>
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- Cuerpo -->
+        <path class="body" d="M60 4 C94 4 104 36 104 72 L104 122 C104 156 86 176 60 176 C34 176 16 156 16 122 L16 72 C16 36 26 4 60 4 Z"/>
+
+        <!-- Botones principales -->
+        <path class="part" data-id="MOUSE L" d="M58 8 L58 74 L22 74 L22 46 C22 22 36 8 58 8 Z"/>
+        <path class="part" data-id="MOUSE R" d="M62 8 L62 74 L98 74 L98 46 C98 22 84 8 62 8 Z"/>
+
+        <!-- Rueda: subir / clic / bajar -->
+        <rect class="part" data-id="WHEEL UP" x="52" y="18" width="16" height="16" rx="8"/>
+        <rect class="part" data-id="WHEEL DOWN" x="52" y="40" width="16" height="16" rx="8"/>
+        <rect class="part" data-id="MOUSE M" x="52" y="31" width="16" height="11"/>
+        <path class="glyph" data-id="WHEEL UP" d="M60 21 L64 27 L56 27 Z"/>
+        <path class="glyph" data-id="WHEEL DOWN" d="M60 53 L64 47 L56 47 Z"/>
+
+        <!-- Botones laterales -->
+        <rect class="part" data-id="MOUSE 4" x="8" y="80" width="11" height="26" rx="5"/>
+        <rect class="part" data-id="MOUSE 5" x="8" y="110" width="11" height="26" rx="5"/>
+      </svg>
+      <div id="joy"></div>
+    </div>
+  </div>
+</div>
+<script>
+  // Filas del teclado: [texto, ancho en unidades de tecla]
+  const ROWS = [
+    [["`", 1], ["1", 1], ["2", 1], ["3", 1], ["4", 1], ["5", 1]],
+    [["TAB", 1.5], ["Q", 1], ["W", 1], ["E", 1], ["R", 1], ["T", 1]],
+    [["CAPS", 1.75], ["A", 1], ["S", 1], ["D", 1], ["F", 1], ["G", 1]],
+    [["SHIFT", 2.25], ["Z", 1], ["X", 1], ["C", 1], ["V", 1], ["B", 1]],
+    [["CTRL", 1.25], ["ALT", 1.25], ["SPACE", 5]],
+  ];
+  // Cada pulsación mantiene la tecla encendida al menos este tiempo (segundos).
+  const MIN_HOLD = 0.08;
+  const ALIAS = { "~": "`" };
+
+  const hold = new Map();   // nombre -> hasta qué momento sigue encendida
+  let prevCounts = null;
+
+  function fit() {
+    // Tamaño de tecla: se adapta a la fuente de OBS, con un máximo de 52 px.
+    const u = Math.max(16, Math.min(52, innerWidth / 15, innerHeight / 9));
+    document.documentElement.style.setProperty("--u", u + "px");
+  }
+
+  function renderKeyboard() {
+    const kb = document.getElementById("kb");
+    for (const row of ROWS) {
+      const r = document.createElement("div");
+      r.className = "row";
+      for (const [label, width] of row) {
+        const k = document.createElement("div");
+        k.className = "key";
+        k.dataset.id = label;
+        k.style.width = "calc(var(--u) * " + width + ")";
+        k.textContent = label;
+        r.appendChild(k);
+      }
+      kb.appendChild(r);
+    }
+  }
+
+  function norm(name) {
+    return ALIAS[name] || name;
+  }
+
+  function restartRipple(el) {
+    el.classList.remove("ripple");
+    void el.offsetWidth; // fuerza reinicio de la animación
+    el.classList.add("ripple");
+  }
+
+  function update(s) {
+    const now = performance.now() / 1000;
+    const counts = s.counts || {};
+    let total = 0;
+
+    for (const name in counts) {
+      total += counts[name];
+      const before = prevCounts ? (prevCounts[name] || 0) : 0;
+      if (prevCounts && counts[name] !== before) {
+        const key = norm(name);
+        hold.set(key, now + MIN_HOLD);
+        document.querySelectorAll('.key[data-id="' + CSS.escape(key) + '"]').forEach(restartRipple);
+      }
+    }
+    prevCounts = counts;
+    document.getElementById("total").textContent = String(total).padStart(4, "0");
+
+    // Qué está encendido: lo presionado ahora + pulsaciones muy recientes.
+    const on = new Set(s.pressed.map(norm));
+    for (const [name, until] of hold) {
+      if (until > now) on.add(name);
+      else hold.delete(name);
+    }
+
+    document.querySelectorAll("[data-id]").forEach(function (el) {
+      el.classList.toggle("lit", on.has(el.dataset.id));
+    });
+
+    const joy = document.getElementById("joy");
+    const joyNames = [...on].filter(function (n) { return n.startsWith("JOY"); }).sort();
+    joy.textContent = "";
+    for (const name of joyNames) {
+      const d = document.createElement("div");
+      d.className = "orb";
+      d.textContent = name;
+      joy.appendChild(d);
+    }
+  }
+
+  async function tick() {
+    try {
+      const response = await fetch("/state", { cache: "no-store" });
+      update(await response.json());
+    } catch (err) {
+      // El servidor aún no responde o se cerró la app: se reintenta.
+    }
+    setTimeout(tick, 25);
+  }
+
+  window.addEventListener("resize", fit);
+  fit();
+  renderKeyboard();
+  tick();
+</script>
+</body>
+</html>

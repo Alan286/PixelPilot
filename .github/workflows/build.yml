@@ -1,0 +1,40 @@
+name: Compilar PixelPilot.exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Ejecutar tests
+        run: cargo test --verbose
+
+      - name: Compilar el .exe (release)
+        run: cargo build --release
+
+      - name: Guardar el .exe como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelPilot
+          path: target/release/PixelPilot.exe
+
+      - name: Publicar en Releases (enlace fijo)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest target/release/PixelPilot.exe \
+            --target "$GITHUB_SHA" \
+            --title "Última compilación automática" \
+            --notes "Compilado desde el commit ${GITHUB_SHA:0:7}. Descarga PixelPilot.exe."
