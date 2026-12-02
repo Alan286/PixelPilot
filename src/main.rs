@@ -10,6 +10,7 @@ mod joystick;
 mod keys;
 mod server;
 mod state;
+mod update;
 
 use eframe::egui;
 use state::{with, Shared, SharedState};
@@ -22,11 +23,12 @@ struct PixelPilotApp {
 
 impl eframe::App for PixelPilotApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let (server_text, keyboard_text, joystick_text) = with(&self.state, |s| {
+        let (server_text, keyboard_text, joystick_text, update_text) = with(&self.state, |s| {
             (
                 s.status_server.clone(),
                 s.status_keyboard.clone(),
                 s.status_joystick.clone(),
+                s.status_update.clone(),
             )
         });
 
@@ -45,6 +47,8 @@ impl eframe::App for PixelPilotApp {
             ui.label(server_text);
             ui.label(keyboard_text);
             ui.label(joystick_text);
+            ui.add_space(6.0);
+            ui.label(update_text);
         });
 
         // Refresca el estado de los hilos sin consumir CPU de sobra.
@@ -57,6 +61,7 @@ fn main() -> eframe::Result {
     server::start(state.clone());
     input::start(state.clone());
     joystick::start(state.clone());
+    update::start(state.clone());
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

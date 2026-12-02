@@ -10,6 +10,9 @@ pub struct Shared {
     pub status_server: String,
     pub status_keyboard: String,
     pub status_joystick: String,
+    pub status_update: String,
+    /// Página del overlay descargada de GitHub; None = usar la incluida en el .exe.
+    pub overlay_html: Option<String>,
 }
 
 pub type SharedState = Arc<Mutex<Shared>>;

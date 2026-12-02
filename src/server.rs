@@ -30,11 +30,11 @@ pub fn start(state: SharedState) {
                     "application/json; charset=utf-8",
                     200,
                 ),
-                "/" | "/overlay" | "/index.html" => (
-                    OVERLAY_HTML.to_string(),
-                    "text/html; charset=utf-8",
-                    200,
-                ),
+                "/" | "/overlay" | "/index.html" => {
+                    let html = with(&state, |s| s.overlay_html.clone())
+                        .unwrap_or_else(|| OVERLAY_HTML.to_string());
+                    (html, "text/html; charset=utf-8", 200)
+                }
                 _ => ("No encontrado".to_string(), "text/plain; charset=utf-8", 404),
             };
 
