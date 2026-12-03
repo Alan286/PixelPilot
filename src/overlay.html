@@ -5,49 +5,71 @@
 <title>PixelPilot</title>
 <!--
   Overlay de PixelPilot para OBS (fuente de navegador, fondo transparente).
-  Lee la configuración de /config (tipo, colores, efectos, teclas visibles) y el
-  estado de las entradas de /state. Si /config no existe (app antigua), usa el tipo
-  "HUD Neón" con todas las teclas.
+  Lee la configuración de /config (tema, colores, efectos, teclas visibles) y el
+  estado de las entradas de /state. Si /config no existe (app antigua), usa el tema
+  "Cyber HUD" con todas las teclas. Las fuentes se cargan de Google Fonts; sin
+  internet se usan fuentes del sistema.
 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&family=Orbitron:wght@600;800&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
+  @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
   :root {
     --u: 44px;
-    --accent: rgb(34, 211, 238);
-    --accent2: rgb(168, 85, 247);
-    --accent-rgb: 34, 211, 238;
-    --accent2-rgb: 168, 85, 247;
-    --key-rgb: 30, 36, 64;
-    --text-rgb: 203, 213, 225;
+    --accent: rgb(0, 229, 255);
+    --accent2: rgb(190, 75, 255);
+    --accent-rgb: 0, 229, 255;
+    --accent2-rgb: 190, 75, 255;
+    --key-rgb: 22, 27, 52;
+    --text-rgb: 210, 225, 245;
     --lit-text: #070914;
     --glow: 1;
-    --panel-a: 0.75;
+    --panel-a: 0.8;
+    --font: "Segoe UI", Arial, sans-serif;
+    --hfont: var(--font);
+    --kfs: 0.32;
   }
   html, body {
     margin: 0;
     height: 100%;
     background: transparent;
     overflow: hidden;
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: var(--font);
   }
 
-  /* ---------- Contenedor ---------- */
+  /* ---------- Fuentes por tema ---------- */
+  .theme-neon    { --font: "Orbitron", "Segoe UI", sans-serif; --kfs: 0.25; }
+  .theme-minimal { --font: "Inter", "Segoe UI", sans-serif; --kfs: 0.31; }
+  .theme-mono    { --font: "Rajdhani", "Segoe UI", sans-serif; --kfs: 0.38; }
+  .theme-pixel   { --font: "Press Start 2P", Consolas, monospace; --kfs: 0.19; }
+  .theme-glass   { --font: "Inter", "Segoe UI", sans-serif; --kfs: 0.31; }
+  .theme-arcade  { --font: "Bungee", "Segoe UI", sans-serif; --kfs: 0.27; }
+
+  /* ---------- Contenedor y paneles ---------- */
   #hud {
     position: absolute;
     left: calc(var(--u) * 0.5);
     bottom: calc(var(--u) * 0.5);
-    padding: calc(var(--u) * 0.6);
+    padding: calc(var(--u) * 0.6) calc(var(--u) * 0.65) calc(var(--u) * 0.7);
   }
   #hud.off { display: none; }
+  #content { position: relative; z-index: 1; }
 
   .panel-hud #hud {
-    border-radius: calc(var(--u) * 0.3);
-    background: rgba(10, 12, 30, var(--panel-a));
-    border: 1px solid rgba(var(--accent-rgb), 0.4);
-    box-shadow: 0 0 calc(var(--u) * 0.9 * var(--glow)) rgba(var(--accent-rgb), 0.25);
+    border-radius: calc(var(--u) * 0.32);
+    background: linear-gradient(160deg, rgba(16, 20, 46, var(--panel-a)), rgba(5, 6, 18, var(--panel-a)));
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    box-shadow:
+      0 0 calc(var(--u) * 1.1 * var(--glow)) rgba(var(--accent-rgb), 0.22),
+      0 calc(var(--u) * 0.3) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 0 calc(var(--u) * 0.9) rgba(var(--accent2-rgb), 0.12);
   }
   .panel-hud #hud::before, .panel-hud #hud::after {
     content: "";
     position: absolute;
+    z-index: 2;
     width: calc(var(--u) * 0.9);
     height: calc(var(--u) * 0.9);
     pointer-events: none;
@@ -56,53 +78,262 @@
     left: -3px; top: -3px;
     border-left: 3px solid var(--accent);
     border-top: 3px solid var(--accent);
-    border-top-left-radius: calc(var(--u) * 0.3);
+    border-top-left-radius: calc(var(--u) * 0.32);
+    filter: drop-shadow(0 0 calc(var(--u) * 0.15 * var(--glow)) var(--accent));
   }
   .panel-hud #hud::after {
     right: -3px; bottom: -3px;
     border-right: 3px solid var(--accent2);
     border-bottom: 3px solid var(--accent2);
-    border-bottom-right-radius: calc(var(--u) * 0.3);
+    border-bottom-right-radius: calc(var(--u) * 0.32);
+    filter: drop-shadow(0 0 calc(var(--u) * 0.15 * var(--glow)) var(--accent2));
   }
   .panel-soft #hud {
-    border-radius: calc(var(--u) * 0.35);
-    background: rgba(0, 0, 0, calc(var(--panel-a) * 0.6));
+    border-radius: calc(var(--u) * 0.4);
+    background: linear-gradient(180deg, rgba(34, 36, 46, var(--panel-a)), rgba(12, 12, 17, var(--panel-a)));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      0 calc(var(--u) * 0.3) calc(var(--u) * 0.9) rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
   }
+
+  /* ---------- Capas decorativas (cada tema activa las suyas) ---------- */
+  .layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    overflow: hidden;
+    display: none;
+  }
+  .panel-none .layer { display: none !important; }
+
+  /* Cyber HUD: cuadrícula que avanza, línea de escaneo y borde de luz giratorio. */
+  .theme-neon .layer.bg {
+    display: block;
+    background-image:
+      linear-gradient(rgba(var(--accent-rgb), 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(var(--accent-rgb), 0.08) 1px, transparent 1px);
+    background-size: calc(var(--u) * 0.5) calc(var(--u) * 0.5);
+    -webkit-mask-image: radial-gradient(ellipse at 25% 100%, #000 25%, transparent 80%);
+    mask-image: radial-gradient(ellipse at 25% 100%, #000 25%, transparent 80%);
+    animation: grid 6s linear infinite;
+  }
+  @keyframes grid { to { background-position: 0 calc(var(--u) * 0.5); } }
+  .theme-neon .layer.scan, .theme-pixel .layer.scan {
+    display: block;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  }
+  .theme-neon .layer.scan::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 35%;
+    background: linear-gradient(180deg, transparent, rgba(var(--accent-rgb), 0.12), transparent);
+    animation: sweep 3.5s linear infinite;
+  }
+  @keyframes sweep { from { top: -35%; } to { top: 100%; } }
+  .theme-neon .layer.ring, .theme-glass .layer.ring {
+    display: block;
+    inset: -1px;
+    padding: 2px;
+    overflow: visible;
+    background: conic-gradient(from var(--ang), transparent 0deg, var(--accent) 50deg, transparent 110deg,
+                transparent 180deg, var(--accent2) 230deg, transparent 290deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin 5s linear infinite;
+  }
+  @keyframes spin { to { --ang: 360deg; } }
+
+  /* Carbono RGB: fibra de carbono y tira RGB. */
+  .theme-mono .layer.bg {
+    display: block;
+    opacity: var(--panel-a);
+    background:
+      linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px,
+      linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0,
+      linear-gradient(27deg, #222 5px, transparent 5px) 0 10px,
+      linear-gradient(207deg, #222 5px, transparent 5px) 10px 5px,
+      linear-gradient(90deg, #1b1b1b 10px, transparent 10px),
+      linear-gradient(#1d1d1d 25%, #1a1a1a 25%, #1a1a1a 50%, transparent 50%, transparent 75%, #242424 75%, #242424);
+    background-color: #131313;
+    background-size: 20px 20px;
+  }
+  .theme-mono .layer.bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), transparent 40%, rgba(0, 0, 0, 0.35));
+  }
+  .theme-mono .layer.rgb {
+    display: block;
+    inset: auto 7% -2px 7%;
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ff004c, #ff9900, #ffee00, #33ff66, #00ccff, #7a5cff, #ff00d4, #ff004c);
+    background-size: 200% 100%;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), 0 0 30px rgba(122, 92, 255, 0.4);
+    animation: rgbflow 2.5s linear infinite;
+  }
+  @keyframes rgbflow { to { background-position: -200% 0; } }
+  .theme-mono .key.lit, .theme-mono #mouse .part.lit, .theme-mono .orb {
+    animation: hue 2.5s linear infinite;
+  }
+  @keyframes hue { to { filter: hue-rotate(360deg); } }
+
+  /* Pixel Retro: marco pixelado, CRT con viñeta. */
+  .theme-pixel.panel-hud #hud, .theme-pixel.panel-soft #hud {
+    --px: calc(var(--u) * 0.09);
+    border: none;
+    border-radius: 0;
+    background: rgba(18, 14, 34, var(--panel-a));
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 rgb(var(--text-rgb)),
+      0 var(--px) 0 0 rgb(var(--text-rgb)),
+      calc(-1 * var(--px)) 0 0 0 rgb(var(--text-rgb)),
+      var(--px) 0 0 0 rgb(var(--text-rgb)),
+      calc(var(--px) * 2.5) calc(var(--px) * 2.5) 0 0 rgba(0, 0, 0, 0.5);
+  }
+  .theme-pixel.panel-hud #hud::before, .theme-pixel.panel-hud #hud::after { display: none; }
+  .theme-pixel .layer.bg {
+    display: block;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55));
+  }
+
+  /* Cristal Aurora: auroras de color detrás del vidrio y borde iridiscente. */
+  .theme-glass #hud { overflow: hidden; }
+  .theme-glass.panel-soft #hud, .theme-glass.panel-hud #hud {
+    background: linear-gradient(145deg, rgba(255, 255, 255, calc(var(--panel-a) * 0.35)), rgba(255, 255, 255, calc(var(--panel-a) * 0.08)));
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 calc(var(--u) * 0.35) calc(var(--u) * 1) rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .theme-glass.panel-hud #hud::before, .theme-glass.panel-hud #hud::after { display: none; }
+  .theme-glass .layer.aurora {
+    display: block;
+    inset: -40%;
+    border-radius: 0;
+    overflow: visible;
+    filter: blur(calc(var(--u) * 0.55));
+    background:
+      radial-gradient(circle at 30% 40%, rgba(var(--accent2-rgb), 0.55), transparent 32%),
+      radial-gradient(circle at 68% 58%, rgba(110, 200, 255, 0.5), transparent 34%),
+      radial-gradient(circle at 48% 78%, rgba(160, 110, 255, 0.45), transparent 30%);
+    animation: aurora 9s ease-in-out infinite alternate;
+  }
+  @keyframes aurora {
+    from { transform: translate(-6%, 2%) rotate(0deg); }
+    to   { transform: translate(6%, -4%) rotate(30deg); }
+  }
+  .theme-glass .layer.ring {
+    inset: 0;
+    opacity: 0.8;
+    background: conic-gradient(from var(--ang), #ff9de6, #9df3ff, #fff3a6, #b49dff, #ff9de6);
+  }
+
+  /* Arcade: cielo estrellado y luces de marquesina. */
+  .theme-arcade .layer.bg {
+    display: block;
+    opacity: 0.7;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 38% 64%, #fff, transparent),
+      radial-gradient(1.8px 1.8px at 66% 18%, #ffe9a8, transparent),
+      radial-gradient(1.1px 1.1px at 82% 72%, #fff, transparent),
+      radial-gradient(1.4px 1.4px at 52% 40%, #ffd1ec, transparent),
+      linear-gradient(180deg, rgba(var(--accent-rgb), 0.12), transparent 60%);
+    background-size: 180px 120px, 180px 120px, 180px 120px, 180px 120px, 180px 120px, 100% 100%;
+    animation: stars 30s linear infinite;
+  }
+  @keyframes stars { to { background-position: -180px 0, -180px 0, -180px 0, -180px 0, -180px 0, 0 0; } }
+  .theme-arcade .layer.marquee {
+    display: block;
+    inset: 5px;
+    background:
+      radial-gradient(circle, var(--accent2) 0 2.2px, transparent 3px) 0 0 / 16px 9px repeat-x,
+      radial-gradient(circle, var(--accent2) 0 2.2px, transparent 3px) 0 100% / 16px 9px repeat-x;
+    filter: drop-shadow(0 0 4px var(--accent2));
+    animation: chase 0.6s steps(2) infinite;
+  }
+  @keyframes chase { to { background-position: 16px 0, -16px 100%; } }
 
   /* ---------- Encabezado ---------- */
   #top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: calc(var(--u) * 0.4);
-    margin-bottom: calc(var(--u) * 0.35);
+    gap: calc(var(--u) * 0.7);
+    margin-bottom: calc(var(--u) * 0.4);
     color: rgb(var(--text-rgb));
-    font-size: calc(var(--u) * 0.26);
-    font-weight: 700;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    font-family: var(--font);
   }
   #top.off { display: none; }
-  .dot {
-    display: inline-block;
-    width: calc(var(--u) * 0.2);
-    height: calc(var(--u) * 0.2);
-    margin-right: calc(var(--u) * 0.2);
-    border-radius: 50%;
-    background: #ff3b6b;
-    box-shadow: 0 0 calc(var(--u) * 0.3) #ff3b6b;
-    animation: blink 1.1s steps(2, start) infinite;
+  .brand { display: flex; align-items: center; gap: calc(var(--u) * 0.2); }
+  .logo {
+    width: calc(var(--u) * 0.32);
+    height: calc(var(--u) * 0.32);
+    border-radius: calc(var(--u) * 0.08);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 calc(var(--u) * 0.35 * var(--glow)) rgba(var(--accent-rgb), 0.8);
+    animation: logo 6s linear infinite;
   }
-  @keyframes blink { to { visibility: hidden; } }
-  #total {
-    color: var(--accent2);
+  @keyframes logo { from { transform: rotate(45deg) scale(0.78); } to { transform: rotate(405deg) scale(0.78); } }
+  .name {
+    font-size: calc(var(--u) * 0.3);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .live {
+    font-size: calc(var(--u) * 0.17);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    padding: calc(var(--u) * 0.05) calc(var(--u) * 0.12);
+    border-radius: calc(var(--u) * 0.08);
+    background: #ff2d55;
+    color: #fff;
+    box-shadow: 0 0 calc(var(--u) * 0.35) rgba(255, 45, 85, 0.75);
+    animation: livepulse 1.4s ease-in-out infinite;
+  }
+  @keyframes livepulse { 50% { opacity: 0.5; } }
+  .stats { display: flex; gap: calc(var(--u) * 0.4); }
+  .stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; gap: calc(var(--u) * 0.05); }
+  .stat .lbl { font-size: calc(var(--u) * 0.14); letter-spacing: 0.22em; opacity: 0.6; }
+  .stat .val {
+    font-size: calc(var(--u) * 0.32);
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    text-shadow: 0 0 calc(var(--u) * 0.25 * var(--glow)) rgba(var(--accent-rgb), 0.7);
   }
+  .stat .val.alt {
+    color: var(--accent2);
+    text-shadow: 0 0 calc(var(--u) * 0.25 * var(--glow)) rgba(var(--accent2-rgb), 0.7);
+  }
+  .theme-neon .name, .theme-arcade .name {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 calc(var(--u) * 0.12 * var(--glow)) rgba(var(--accent-rgb), 0.6));
+  }
+  .theme-arcade .name { background: linear-gradient(180deg, #fff 20%, var(--accent2)); -webkit-background-clip: text; background-clip: text; letter-spacing: 0.08em; }
+  .theme-minimal #top { padding-bottom: calc(var(--u) * 0.25); border-bottom: 1px solid rgba(var(--text-rgb), 0.12); }
+  .theme-minimal .logo { border-radius: 50%; animation: none; transform: scale(0.6); }
+  .theme-minimal .live { background: transparent; color: rgb(var(--text-rgb)); border: 1px solid rgba(var(--text-rgb), 0.35); box-shadow: none; animation: none; }
+  .theme-pixel .name { font-size: calc(var(--u) * 0.2); letter-spacing: 0.06em; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8); }
+  .theme-pixel .logo, .theme-pixel .live { border-radius: 0; animation: none; transform: none; }
+  .theme-pixel .live { background: var(--accent2); color: #000; box-shadow: none; animation: blinkhard 1s steps(2, start) infinite; }
+  @keyframes blinkhard { to { visibility: hidden; } }
+  .theme-pixel .stat .val { font-size: calc(var(--u) * 0.22); text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8); }
+  .theme-pixel .stat .lbl { font-size: calc(var(--u) * 0.12); }
+  .theme-mono .name { letter-spacing: 0.3em; }
 
-  #board { display: flex; align-items: flex-end; gap: calc(var(--u) * 0.8); }
+  #board { display: flex; align-items: flex-end; gap: calc(var(--u) * 0.85); }
   #kb { position: relative; }
 
-  /* ---------- Teclas ---------- */
+  /* ---------- Teclas: base ---------- */
   .key {
     position: absolute;
     box-sizing: border-box;
@@ -110,56 +341,154 @@
     align-items: center;
     justify-content: center;
     color: rgb(var(--text-rgb));
-    font-size: calc(var(--u) * 0.34);
+    font-family: var(--font);
+    font-size: calc(var(--u) * var(--kfs));
     font-weight: 700;
     letter-spacing: 0.04em;
     user-select: none;
+    transition: transform 0.05s, filter 0.08s;
   }
+  .key > span { position: relative; z-index: 2; }
+  .key.hit { z-index: 5; }
+
+  /* Tecla 3D: base con bisel, cara superior cóncava y sombra en capas. */
   .ks-solid .key {
-    border-radius: calc(var(--u) * 0.2);
-    background: linear-gradient(180deg, rgba(var(--key-rgb), 1), rgba(var(--key-rgb), 0.75));
-    border: 1px solid rgba(var(--text-rgb), 0.25);
-    border-bottom: calc(var(--u) * 0.09) solid rgba(0, 0, 0, 0.6);
-  }
-  .ks-flat .key {
-    border-radius: calc(var(--u) * 0.14);
-    background: rgb(var(--key-rgb));
-  }
-  .ks-outline .key {
     border-radius: calc(var(--u) * 0.18);
-    border: 1.5px solid rgba(var(--text-rgb), 0.6);
-    background: transparent;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.30)), rgb(var(--key-rgb));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+      0 calc(var(--u) * 0.09) 0 rgba(0, 0, 0, 0.6),
+      0 calc(var(--u) * 0.16) calc(var(--u) * 0.22) rgba(0, 0, 0, 0.45);
   }
-  .ks-pixel .key {
-    border-radius: 0;
-    background: rgb(var(--key-rgb));
-    border: 3px solid rgba(var(--text-rgb), 0.85);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.7);
-    font-family: Consolas, "Courier New", monospace;
+  .ks-solid .key::before {
+    content: "";
+    position: absolute;
+    left: 9%; right: 9%; top: 7%; bottom: 20%;
+    border-radius: calc(var(--u) * 0.13);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02) 60%, rgba(0, 0, 0, 0.12));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
-  .ks-glass .key {
-    border-radius: calc(var(--u) * 0.24);
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+  .ks-solid .key.lit {
+    color: var(--lit-text);
+    transform: translateY(calc(var(--u) * 0.07));
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.18)),
+      linear-gradient(180deg, var(--accent), var(--accent2));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      0 calc(var(--u) * 0.02) 0 rgba(0, 0, 0, 0.6),
+      0 0 calc(var(--u) * 0.45 * var(--glow)) rgba(var(--accent-rgb), 0.95),
+      0 0 calc(var(--u) * 1.2 * var(--glow)) rgba(var(--accent2-rgb), 0.55);
+  }
+  .ks-solid .key.lit::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0)); }
+  /* Arcade: brillo de botón laqueado. */
+  .theme-arcade.ks-solid .key::before {
+    left: 10%; right: 10%; top: 6%; bottom: 52%;
+    border-radius: 999px / 70%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+    box-shadow: none;
   }
 
-  .key.lit {
+  /* Plana: suave, con relieve sutil. Elegante agrega una línea indicadora. */
+  .ks-flat .key {
+    border-radius: calc(var(--u) * 0.22);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.22)), rgb(var(--key-rgb));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 calc(var(--u) * 0.08) calc(var(--u) * 0.2) rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+  .ks-flat .key.lit {
     color: var(--lit-text);
-    border-color: transparent;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0) 50%), linear-gradient(180deg, var(--accent), var(--accent2));
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: scale(0.96);
+    box-shadow: 0 0 calc(var(--u) * 0.55 * var(--glow)) rgba(var(--accent-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  .theme-minimal .key::after {
+    content: "";
+    position: absolute;
+    left: 30%; right: 30%; bottom: 11%;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(var(--text-rgb), 0.2);
+  }
+  .theme-minimal .key.lit::after { background: var(--lit-text); left: 20%; right: 20%; }
+
+  /* Contorno: línea con resplandor interior. */
+  .ks-outline .key {
+    border-radius: calc(var(--u) * 0.2);
+    border: 1.5px solid rgba(var(--text-rgb), 0.55);
+    background: linear-gradient(180deg, rgba(var(--text-rgb), 0.07), rgba(var(--text-rgb), 0));
+    box-shadow: inset 0 0 calc(var(--u) * 0.25) rgba(var(--accent-rgb), 0.12);
+  }
+  .ks-outline .key.lit {
+    color: var(--lit-text);
+    border-color: var(--accent);
     background: linear-gradient(180deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 calc(var(--u) * 0.5 * var(--glow)) rgba(var(--accent-rgb), 0.9);
+  }
+
+  /* Pixel: borde escalonado, sombra dura y píxel de brillo. */
+  .ks-pixel .key {
+    --px: calc(var(--u) * 0.07);
+    border-radius: 0;
+    background: rgb(var(--key-rgb));
     box-shadow:
-      0 0 calc(var(--u) * 0.5 * var(--glow)) rgba(var(--accent-rgb), 0.9),
-      0 0 calc(var(--u) * 1.1 * var(--glow)) rgba(var(--accent2-rgb), 0.5);
+      0 calc(-1 * var(--px)) 0 0 rgb(var(--text-rgb)),
+      0 var(--px) 0 0 rgb(var(--text-rgb)),
+      calc(-1 * var(--px)) 0 0 0 rgb(var(--text-rgb)),
+      var(--px) 0 0 0 rgb(var(--text-rgb)),
+      calc(var(--px) * 2) calc(var(--px) * 2.6) 0 0 rgba(0, 0, 0, 0.6);
   }
-  .ks-solid .key.lit { transform: translateY(calc(var(--u) * 0.06)); border-bottom-width: 1px; }
-  .ks-outline .key.lit { border-color: var(--accent); }
+  .ks-pixel .key::before {
+    content: "";
+    position: absolute;
+    left: var(--px); top: var(--px);
+    width: calc(var(--px) * 2); height: calc(var(--px) * 2);
+    background: rgba(255, 255, 255, 0.28);
+  }
   .ks-pixel .key.lit {
-    transform: translate(3px, 3px);
-    border-color: rgba(var(--text-rgb), 0.85);
-    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7);
+    color: var(--lit-text);
+    background: linear-gradient(180deg, var(--accent) 0 58%, var(--accent2) 58%);
+    transform: translate(var(--px), var(--px));
+    box-shadow:
+      0 calc(-1 * var(--px)) 0 0 rgb(var(--text-rgb)),
+      0 var(--px) 0 0 rgb(var(--text-rgb)),
+      calc(-1 * var(--px)) 0 0 0 rgb(var(--text-rgb)),
+      var(--px) 0 0 0 rgb(var(--text-rgb)),
+      calc(var(--px) * 0.8) calc(var(--px) * 1.2) 0 0 rgba(0, 0, 0, 0.6),
+      0 0 calc(var(--u) * 0.7 * var(--glow)) rgba(var(--accent-rgb), 0.55);
   }
-  .noglow .key.lit { box-shadow: none; }
-  .noglow.ks-pixel .key.lit { box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.7); }
+  .ks-pixel .key.lit::before { background: rgba(255, 255, 255, 0.6); }
+
+  /* Cristal: vidrio con reflejo y canto brillante. */
+  .ks-glass .key {
+    border-radius: calc(var(--u) * 0.26);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.12));
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.6),
+      0 calc(var(--u) * 0.12) calc(var(--u) * 0.3) rgba(0, 0, 0, 0.25);
+  }
+  .ks-glass .key::before {
+    content: "";
+    position: absolute;
+    left: 7%; right: 7%; top: 5%; height: 42%;
+    border-radius: calc(var(--u) * 0.2) calc(var(--u) * 0.2) 45% 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
+  }
+  .ks-glass .key.lit {
+    color: var(--lit-text);
+    text-shadow: none;
+    background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent2-rgb), 0.85));
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 0 calc(var(--u) * 0.6 * var(--glow)) rgba(var(--accent2-rgb), 0.85),
+      0 0 calc(var(--u) * 1.3 * var(--glow)) rgba(var(--accent-rgb), 0.5);
+  }
 
   /* ---------- Efectos al presionar ---------- */
   .fx-ripple .key.hit::after {
@@ -168,22 +497,42 @@
     top: -3px; right: -3px; bottom: -3px; left: -3px;
     border-radius: inherit;
     border: 2px solid var(--accent2);
+    box-shadow: 0 0 calc(var(--u) * 0.3 * var(--glow)) var(--accent2);
+    background: none;
+    height: auto;
     pointer-events: none;
-    animation: ripple 0.3s ease-out forwards;
+    animation: ripple 0.35s ease-out forwards;
   }
   @keyframes ripple {
-    from { transform: scale(0.92); opacity: 1; }
-    to   { transform: scale(1.4); opacity: 0; }
+    from { transform: scale(0.9); opacity: 1; }
+    to   { transform: scale(1.45); opacity: 0; }
   }
-  .fx-pop .key.hit { animation: pop 0.2s ease-out; }
+  .fx-pop .key.hit { animation: pop 0.22s cubic-bezier(.2, 1.6, .4, 1); }
   @keyframes pop {
-    from { transform: scale(1.22); }
+    from { transform: scale(1.25); }
     to   { transform: scale(1); }
   }
-  .fx-glow .key.hit { animation: flash 0.35s ease-out; }
+  .fx-glow .key.hit { animation: flash 0.4s ease-out; }
   @keyframes flash {
-    from { filter: brightness(1.9) drop-shadow(0 0 calc(var(--u) * 0.5) var(--accent)); }
+    from { filter: brightness(2) drop-shadow(0 0 calc(var(--u) * 0.6) var(--accent)); }
     to   { filter: none; }
+  }
+  .particle {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: calc(var(--u) * 0.18);
+    height: calc(var(--u) * 0.18);
+    margin: calc(var(--u) * -0.09) 0 0 calc(var(--u) * -0.09);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 6;
+    animation: burst 0.65s ease-out forwards;
+  }
+  .ks-pixel .particle { border-radius: 0; width: calc(var(--u) * 0.2); height: calc(var(--u) * 0.2); }
+  @keyframes burst {
+    0%   { transform: translate(0, 0) scale(0.7); opacity: 1; }
+    60%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.45); opacity: 0; }
   }
 
   /* ---------- Mouse ---------- */
@@ -192,27 +541,32 @@
     width: calc(var(--u) * 2.5);
     height: calc(var(--u) * 3.75);
     overflow: visible;
+    filter: drop-shadow(0 calc(var(--u) * 0.15) calc(var(--u) * 0.2) rgba(0, 0, 0, 0.5));
   }
-  #mouse .body {
-    fill: rgb(var(--key-rgb));
-    stroke: rgba(var(--text-rgb), 0.45);
-    stroke-width: 1.5;
+  #mouse .body { fill: rgb(var(--key-rgb)); stroke: rgba(var(--text-rgb), 0.45); stroke-width: 1.5; }
+  #mouse .shade { fill: url(#bodyShade); pointer-events: none; }
+  #mouse .cable { fill: none; stroke: rgba(var(--text-rgb), 0.35); stroke-width: 3; stroke-linecap: round; }
+  #mouse .grip { fill: none; stroke: rgba(var(--text-rgb), 0.22); stroke-width: 1.2; stroke-linecap: round; }
+  #mouse .ridge { stroke: rgba(var(--text-rgb), 0.35); stroke-width: 1; }
+  #mouse .led {
+    fill: var(--accent);
+    filter: url(#glow);
+    animation: ledpulse 2.4s ease-in-out infinite;
   }
+  @keyframes ledpulse { 50% { opacity: 0.35; } }
   .ks-outline #mouse .body { fill: transparent; stroke: rgba(var(--text-rgb), 0.6); }
-  .ks-glass #mouse .body { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.4); }
-  .ks-pixel #mouse .body { stroke-width: 3; stroke: rgba(var(--text-rgb), 0.85); }
+  .ks-outline #mouse .shade { display: none; }
+  .ks-glass #mouse .body { fill: rgba(255, 255, 255, 0.12); stroke: rgba(255, 255, 255, 0.5); }
+  .ks-pixel #mouse .body { stroke-width: 3.5; stroke: rgb(var(--text-rgb)); }
+  .ks-pixel #mouse .shade { display: none; }
   #mouse .part {
     fill: rgba(255, 255, 255, 0.05);
     stroke: rgba(var(--text-rgb), 0.3);
     stroke-width: 1;
   }
-  #mouse .part.lit {
-    fill: url(#litGrad);
-    stroke: #ffffff;
-    filter: url(#glow);
-  }
-  .noglow #mouse .part.lit { filter: none; }
-  #mouse .glyph { fill: rgba(var(--text-rgb), 0.5); pointer-events: none; }
+  #mouse .part.lit { fill: url(#litGrad); stroke: #ffffff; filter: url(#glow); }
+  .noglow #mouse .part.lit, .noglow #mouse .led { filter: none; }
+  #mouse .glyph { fill: rgba(var(--text-rgb), 0.55); pointer-events: none; }
   #mouse .glyph.lit { fill: #ffffff; }
 
   /* ---------- Joystick ---------- */
@@ -221,59 +575,88 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: calc(var(--u) * 0.12);
-    margin-top: calc(var(--u) * 0.2);
+    margin-top: calc(var(--u) * 0.25);
     max-width: calc(var(--u) * 2.8);
   }
   .orb {
-    padding: calc(var(--u) * 0.06) calc(var(--u) * 0.18);
+    padding: calc(var(--u) * 0.07) calc(var(--u) * 0.2);
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 55%), linear-gradient(90deg, var(--accent), var(--accent2));
     color: var(--lit-text);
-    font-size: calc(var(--u) * 0.24);
+    font-family: var(--font);
+    font-size: calc(var(--u) * 0.22);
     font-weight: 800;
     white-space: nowrap;
-    box-shadow: 0 0 calc(var(--u) * 0.4 * var(--glow)) rgba(var(--accent2-rgb), 0.9);
+    box-shadow: 0 0 calc(var(--u) * 0.45 * var(--glow)) rgba(var(--accent2-rgb), 0.9);
   }
 </style>
 </head>
-<body class="ks-solid panel-hud fx-ripple">
+<body class="theme-neon ks-solid panel-hud fx-ripple">
 <div id="hud">
-  <div id="top">
-    <span><span class="dot"></span>PixelPilot</span>
-    <span id="total">0000</span>
-  </div>
-  <div id="board">
-    <div id="kb"></div>
-    <div id="side-col">
-      <svg id="mouse" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="litGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color: var(--accent)"/>
-            <stop offset="1" style="stop-color: var(--accent2)"/>
-          </linearGradient>
-          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur"/>
-            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-          </filter>
-        </defs>
-        <path class="body" d="M60 4 C94 4 104 36 104 72 L104 122 C104 156 86 176 60 176 C34 176 16 156 16 122 L16 72 C16 36 26 4 60 4 Z"/>
-        <path class="part" data-id="MOUSE L" d="M58 8 L58 74 L22 74 L22 46 C22 22 36 8 58 8 Z"/>
-        <path class="part" data-id="MOUSE R" d="M62 8 L62 74 L98 74 L98 46 C98 22 84 8 62 8 Z"/>
-        <rect class="part" data-id="WHEEL UP" x="52" y="18" width="16" height="16" rx="8"/>
-        <rect class="part" data-id="WHEEL DOWN" x="52" y="40" width="16" height="16" rx="8"/>
-        <rect class="part" data-id="MOUSE M" x="52" y="31" width="16" height="11"/>
-        <path class="glyph" data-id="WHEEL UP" d="M60 21 L64 27 L56 27 Z"/>
-        <path class="glyph" data-id="WHEEL DOWN" d="M60 53 L64 47 L56 47 Z"/>
-        <rect class="part" data-id="MOUSE 4" x="8" y="80" width="11" height="26" rx="5"/>
-        <rect class="part" data-id="MOUSE 5" x="8" y="110" width="11" height="26" rx="5"/>
-      </svg>
-      <div id="joy"></div>
+  <div class="layer aurora"></div>
+  <div class="layer bg"></div>
+  <div class="layer scan"></div>
+  <div class="layer marquee"></div>
+  <div class="layer ring"></div>
+  <div class="layer rgb"></div>
+  <div id="content">
+    <div id="top">
+      <div class="brand">
+        <span class="logo"></span>
+        <span class="name">PixelPilot</span>
+        <span class="live">LIVE</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="lbl">KPM</span><span class="val" id="kpm">0</span></div>
+        <div class="stat"><span class="lbl">TOTAL</span><span class="val alt" id="total">0000</span></div>
+      </div>
+    </div>
+    <div id="board">
+      <div id="kb"></div>
+      <div id="side-col">
+        <svg id="mouse" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="litGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style="stop-color: var(--accent)"/>
+              <stop offset="1" style="stop-color: var(--accent2)"/>
+            </linearGradient>
+            <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+              <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#000000" stop-opacity="0.4"/>
+            </linearGradient>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path class="cable" d="M60 6 C60 -6 66 -14 78 -22"/>
+          <path class="body" d="M60 4 C94 4 104 36 104 72 L104 122 C104 156 86 176 60 176 C34 176 16 156 16 122 L16 72 C16 36 26 4 60 4 Z"/>
+          <path class="shade" d="M60 4 C94 4 104 36 104 72 L104 122 C104 156 86 176 60 176 C34 176 16 156 16 122 L16 72 C16 36 26 4 60 4 Z"/>
+          <path class="grip" d="M21 92 C17 110 18 130 24 148"/>
+          <path class="grip" d="M99 92 C103 110 102 130 96 148"/>
+          <path class="part" data-id="MOUSE L" d="M57 9 L57 74 L22 74 L22 46 C22 23 36 9 57 9 Z"/>
+          <path class="part" data-id="MOUSE R" d="M63 9 L63 74 L98 74 L98 46 C98 23 84 9 63 9 Z"/>
+          <rect class="part" data-id="WHEEL UP" x="52" y="17" width="16" height="17" rx="8"/>
+          <rect class="part" data-id="WHEEL DOWN" x="52" y="40" width="16" height="17" rx="8"/>
+          <rect class="part" data-id="MOUSE M" x="52" y="31" width="16" height="12"/>
+          <line class="ridge" x1="54" y1="35" x2="66" y2="35"/>
+          <line class="ridge" x1="54" y1="38" x2="66" y2="38"/>
+          <path class="glyph" data-id="WHEEL UP" d="M60 20 L64 26 L56 26 Z"/>
+          <path class="glyph" data-id="WHEEL DOWN" d="M60 54 L64 48 L56 48 Z"/>
+          <rect class="part" data-id="MOUSE 4" x="8" y="82" width="11" height="26" rx="5"/>
+          <rect class="part" data-id="MOUSE 5" x="8" y="112" width="11" height="26" rx="5"/>
+          <ellipse class="led" cx="60" cy="148" rx="11" ry="3.2"/>
+        </svg>
+        <div id="joy"></div>
+      </div>
     </div>
   </div>
 </div>
 <script>
   const GAP = 0.12;          // separación entre teclas (unidades de tecla)
   const MIN_HOLD = 0.08;     // cada pulsación se ve encendida al menos esto (segundos)
+  const KPM_WINDOW = 10;     // segundos usados para calcular las teclas por minuto
   const ALIAS = { "~": "`" };
 
   const DEFAULT_ROWS = [
@@ -285,9 +668,9 @@
   ];
   const DEFAULT_CFG = {
     enabled: true, theme: "neon", key_style: "solid", panel: "hud",
-    accent: [34, 211, 238], accent2: [168, 85, 247],
-    key_color: [30, 36, 64], text_color: [203, 213, 225],
-    effect: "ripple", glow: 1, scale: 1, panel_opacity: 0.75,
+    accent: [0, 229, 255], accent2: [190, 75, 255],
+    key_color: [22, 27, 52], text_color: [210, 225, 245],
+    effect: "ripple", glow: 1.1, scale: 1, panel_opacity: 0.82,
     show_keyboard: true, show_mouse: true, show_joystick: true, show_header: true,
     hidden_keys: [],
   };
@@ -297,6 +680,7 @@
   let version = null;
   let board = { keys: [], w: 0, h: 0 };
   const hold = new Map();   // nombre -> hasta cuándo sigue encendida
+  const pressTimes = [];    // momentos de las pulsaciones recientes (para KPM)
   let prevCounts = null;
   const rootStyle = document.documentElement.style;
 
@@ -304,6 +688,7 @@
   function litText(c) {
     return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 140 ? "#070914" : "#ffffff";
   }
+  function units(n) { return "calc(var(--u) * " + n + ")"; }
 
   // Mismo cálculo que la app (config::layout): quita filas vacías y corre a la izquierda.
   function layout() {
@@ -326,8 +711,6 @@
     return { keys: keys, w: maxX - minX, h: y - GAP };
   }
 
-  function units(n) { return "calc(var(--u) * " + n + ")"; }
-
   function buildKeyboard() {
     const kb = document.getElementById("kb");
     kb.textContent = "";
@@ -338,7 +721,9 @@
       const d = document.createElement("div");
       d.className = "key";
       d.dataset.id = k.label;
-      d.textContent = k.label;
+      const label = document.createElement("span");
+      label.textContent = k.label;
+      d.appendChild(label);
       d.style.left = units(k.x);
       d.style.top = units(k.y);
       d.style.width = units(k.w);
@@ -351,9 +736,9 @@
     const kbOn = cfg.show_keyboard && board.keys.length > 0;
     let wu = 0, hu = 0;
     if (kbOn) { wu += board.w; hu = board.h; }
-    if (cfg.show_mouse) { wu += (kbOn ? 0.8 : 0) + 2.5; hu = Math.max(hu, 3.75); }
-    wu += 2.4;
-    hu += 2.4 + (cfg.show_header ? 0.7 : 0);
+    if (cfg.show_mouse) { wu += (kbOn ? 0.85 : 0) + 2.5; hu = Math.max(hu, 3.75); }
+    wu += 2.5;
+    hu += 2.6 + (cfg.show_header ? 0.9 : 0);
     const u = Math.max(10, Math.min(44 * cfg.scale, innerWidth / wu, innerHeight / hu));
     rootStyle.setProperty("--u", u + "px");
   }
@@ -370,6 +755,7 @@
     rootStyle.setProperty("--panel-a", cfg.panel_opacity);
 
     document.body.className = [
+      "theme-" + cfg.theme,
       "ks-" + cfg.key_style,
       "panel-" + cfg.panel,
       "fx-" + cfg.effect,
@@ -408,6 +794,23 @@
     el.classList.add("hit");
   }
 
+  // Chispas que salen de la tecla (efecto "Partículas").
+  function burst(el) {
+    for (let i = 0; i < 9; i++) {
+      const p = document.createElement("i");
+      p.className = "particle";
+      const angle = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
+      const dist = 0.85 + Math.random() * 0.6;
+      p.style.setProperty("--dx", units((Math.cos(angle) * dist).toFixed(3)));
+      p.style.setProperty("--dy", units((Math.sin(angle) * dist).toFixed(3)));
+      const color = i % 2 ? "var(--accent)" : "var(--accent2)";
+      p.style.background = color;
+      p.style.boxShadow = cfg.key_style === "pixel" ? "none" : "0 0 calc(var(--u) * 0.2) " + color;
+      el.appendChild(p);
+      setTimeout(function () { p.remove(); }, 700);
+    }
+  }
+
   function update(s) {
     if (s.v !== undefined && s.v !== version) {
       version = s.v;
@@ -419,14 +822,21 @@
     let total = 0;
     for (const name in counts) {
       total += counts[name];
-      if (prevCounts && counts[name] !== (prevCounts[name] || 0)) {
+      const before = prevCounts ? (prevCounts[name] || 0) : counts[name];
+      if (counts[name] !== before) {
         const id = norm(name);
         hold.set(id, now + MIN_HOLD);
-        document.querySelectorAll('.key[data-id="' + CSS.escape(id) + '"]').forEach(restartHit);
+        for (let n = 0; n < counts[name] - before; n++) pressTimes.push(now);
+        document.querySelectorAll('.key[data-id="' + CSS.escape(id) + '"]').forEach(function (el) {
+          restartHit(el);
+          if (cfg.effect === "burst") burst(el);
+        });
       }
     }
     prevCounts = counts;
+    while (pressTimes.length && now - pressTimes[0] > KPM_WINDOW) pressTimes.shift();
     document.getElementById("total").textContent = String(total).padStart(4, "0");
+    document.getElementById("kpm").textContent = Math.round(pressTimes.length * 60 / KPM_WINDOW);
 
     const on = new Set(s.pressed.map(norm));
     for (const [name, until] of hold) {

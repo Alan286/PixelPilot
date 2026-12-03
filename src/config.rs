@@ -47,23 +47,23 @@ impl Theme {
 
     pub fn label(self) -> &'static str {
         match self {
-            Theme::Neon => "HUD Neón",
-            Theme::Minimal => "Minimal",
-            Theme::Mono => "Mono",
+            Theme::Neon => "Cyber HUD",
+            Theme::Minimal => "Elegante",
+            Theme::Mono => "Carbono RGB",
             Theme::Pixel => "Pixel Retro",
-            Theme::Glass => "Cristal",
+            Theme::Glass => "Cristal Aurora",
             Theme::Arcade => "Arcade",
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            Theme::Neon => "Panel con esquinas, brillo y anillos",
-            Theme::Minimal => "Solo contornos, sin fondo",
-            Theme::Mono => "Plano y sobrio, un solo color",
-            Theme::Pixel => "Bloques cuadrados estilo 8 bits",
-            Theme::Glass => "Teclas translúcidas, brillo suave",
-            Theme::Arcade => "Rosa y dorado, rebote en cada tecla",
+            Theme::Neon => "Cuadrícula animada, escaneo y borde de luz giratorio",
+            Theme::Minimal => "Teclas oscuras pulidas con línea indicadora",
+            Theme::Mono => "Fibra de carbono, tira RGB y teclas arcoíris",
+            Theme::Pixel => "Marco pixelado, pantalla CRT y fuente de 8 bits",
+            Theme::Glass => "Vidrio con auroras de color y borde iridiscente",
+            Theme::Arcade => "Estrellas, luces de marquesina y chispas",
         }
     }
 }
@@ -111,15 +111,17 @@ pub enum Effect {
     Ripple,
     Pop,
     Glow,
+    Burst,
     #[serde(rename = "none")]
     NoEffect,
 }
 
 impl Effect {
-    pub const ALL: [(Effect, &'static str); 4] = [
+    pub const ALL: [(Effect, &'static str); 5] = [
         (Effect::Ripple, "Anillo"),
         (Effect::Pop, "Rebote"),
         (Effect::Glow, "Destello"),
+        (Effect::Burst, "Partículas"),
         (Effect::NoEffect, "Ninguno"),
     ];
 }
@@ -183,68 +185,68 @@ impl Config {
                 Theme::Neon => (
                     KeyStyle::Solid,
                     Panel::Hud,
-                    [34, 211, 238],
-                    [168, 85, 247],
-                    [30, 36, 64],
-                    [203, 213, 225],
+                    [0, 229, 255],
+                    [190, 75, 255],
+                    [22, 27, 52],
+                    [210, 225, 245],
                     Effect::Ripple,
-                    1.0,
-                    0.75,
+                    1.1,
+                    0.82,
                 ),
                 Theme::Minimal => (
-                    KeyStyle::Outline,
-                    Panel::NoPanel,
-                    [255, 255, 255],
-                    [255, 255, 255],
-                    [0, 0, 0],
-                    [255, 255, 255],
-                    Effect::NoEffect,
-                    0.0,
-                    0.0,
-                ),
-                Theme::Mono => (
                     KeyStyle::Flat,
                     Panel::Soft,
-                    [239, 68, 68],
-                    [239, 68, 68],
-                    [24, 24, 27],
-                    [161, 161, 170],
-                    Effect::NoEffect,
-                    0.3,
-                    0.6,
+                    [245, 245, 250],
+                    [148, 163, 184],
+                    [30, 32, 40],
+                    [226, 232, 240],
+                    Effect::Pop,
+                    0.5,
+                    0.75,
+                ),
+                Theme::Mono => (
+                    KeyStyle::Solid,
+                    Panel::Soft,
+                    [255, 40, 90],
+                    [40, 120, 255],
+                    [28, 28, 31],
+                    [205, 205, 212],
+                    Effect::Ripple,
+                    1.0,
+                    0.95,
                 ),
                 Theme::Pixel => (
                     KeyStyle::Pixel,
                     Panel::Soft,
-                    [250, 204, 21],
-                    [249, 115, 22],
-                    [17, 17, 17],
-                    [229, 229, 229],
-                    Effect::Pop,
-                    0.3,
-                    0.7,
+                    [255, 214, 10],
+                    [255, 95, 31],
+                    [30, 24, 56],
+                    [240, 240, 240],
+                    Effect::Burst,
+                    0.4,
+                    0.9,
                 ),
                 Theme::Glass => (
                     KeyStyle::Glass,
                     Panel::Soft,
                     [255, 255, 255],
-                    [240, 171, 252],
+                    [255, 140, 230],
                     [255, 255, 255],
                     [255, 255, 255],
                     Effect::Glow,
-                    0.8,
-                    0.35,
+                    0.9,
+                    0.4,
                 ),
                 Theme::Arcade => (
                     KeyStyle::Solid,
                     Panel::Hud,
-                    [255, 59, 107],
-                    [251, 191, 36],
-                    [42, 21, 48],
-                    [253, 230, 138],
-                    Effect::Pop,
-                    1.2,
-                    0.8,
+                    [255, 46, 136],
+                    [255, 200, 40],
+                    [44, 18, 64],
+                    [255, 236, 170],
+                    Effect::Burst,
+                    1.3,
+                    0.88,
                 ),
             };
         self.key_style = key_style;
@@ -366,7 +368,7 @@ mod tests {
     fn default_is_neon() {
         let cfg = Config::default();
         assert_eq!(cfg.theme, Theme::Neon);
-        assert_eq!(cfg.accent, [34, 211, 238]);
+        assert_eq!(cfg.accent, [0, 229, 255]);
     }
 
     #[test]
@@ -419,6 +421,9 @@ mod tests {
         assert_eq!(v["effect"], "none");
         assert_eq!(v["key_style"], "solid");
         assert_eq!(v["theme"], "neon");
+        let mut burst = Config::default();
+        burst.effect = Effect::Burst;
+        assert_eq!(serde_json::to_value(&burst).unwrap()["effect"], "burst");
     }
 
     #[test]
